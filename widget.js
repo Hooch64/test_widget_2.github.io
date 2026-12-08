@@ -4,7 +4,7 @@
    - Filtres multi-sélection : n'importe quelles colonnes (mapping « Filtres »)
    - Libellés dynamiques déduits des colonnes choisies (modifiables via l'engrenage ⚙) */
 const DEF = {title:'Pilotage des téléservices', itemLabel:'téléservices', theme:'auto', sort:'statut',
-  closedStatus:'Fermé', barSort:'auto', labels:{}, colors:{}};
+  closedStatus:'Fermé', barSort:'auto', barMode:'single', labels:{}, colors:{}};
 const ORDER = ['En service','En développement','Demande en cours','Fermé','Annulé'];
 const BASE = {'En service':'#2fb35a','En développement':'#f5b83d','Demande en cours':'#4b8df8','Fermé':'#ec5f67','Annulé':'#8b94a3'};
 const PAL = ['#a77bd6','#3ec1c1','#e58a4b','#d46aa8','#7aa63c','#c9a227'];
@@ -148,12 +148,12 @@ function dateLine(r) {
 
 function card(r) {
   const c = color(r.statut);
-  const chips = MC().filter(k => r.v[k] && r.v[k].length).slice(0, 6).map(k => `<span><em>${esc(colLabel(k))}</em>${esc(r.v[k].join(', '))}</span>`).join('');
+  const chips = MC().filter(k => r.v[k] && r.v[k].length).slice(0, 6).map(k => `<span title="${esc(colLabel(k))} : ${esc(r.v[k].join(', '))}"><em>${esc(colLabel(k))}</em>${esc(r.v[k].join(', '))}</span>`).join('');
   return `<article class="card" style="--c:${c}" data-a="card" data-v="${r.id}">
-    <div class="ch"><span class="bg">${esc(r.statut)}</span><span>${esc(r.dir || r.dg)}</span></div>
-    <h3>${esc(r.titre || '(sans titre)')}</h3>${r.desc ? `<p class="ds">${esc(r.desc)}</p>` : ''}
-    ${chips ? `<div class="chips">${chips}</div>` : ''}
-    <div class="cf"><span>${esc(dateLine(r))}</span>${/^https?:/i.test(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Voir en ligne</a>` : ''}</div></article>`;
+    <div class="ch"><span class="bg">${esc(r.statut)}</span><span class="cd" title="${esc(r.dir || r.dg)}">${esc(r.dir || r.dg)}</span></div>
+    <h3 title="${esc(r.titre)}">${esc(r.titre || '(sans titre)')}</h3><p class="ds" title="${esc(r.desc)}">${esc(r.desc)}</p>
+    <div class="chips">${chips}</div>
+    <div class="cf"><span class="cdl">${esc(dateLine(r))}</span>${/^https?:/i.test(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Voir en ligne</a>` : ''}</div></article>`;
 }
 
 // Contenu de la modale : [clé, libellé, accord (0 masc., 1 fém., 2 plur.), largeur sur 12 colonnes]
@@ -206,7 +206,7 @@ function renderFilters() {
     const t = !sel.length ? 'Tous' : sel.length <= 2 ? sel.join(', ') : sel.length + ' sélectionnés';
     return `<button class="fb${sel.length ? ' on' : ''}" data-a="ft" data-col="${esc(c)}" aria-haspopup="listbox" aria-expanded="${OPEN === c}">
       <span class="fn">${esc(colLabel(c))}</span><span class="fv">${esc(t)}</span><span aria-hidden="true">▾</span></button>`;
-  }).join('') : '<p class="mu">Aucun filtre configuré : choisissez des colonnes dans « Filtres (multi-sélection) » du panneau de droite de Grist.</p>';
+  }).join('') : '<span class="mu">Aucun filtre configuré (panneau Grist › Filtres)</span>';
 }
 
 function placePop() {
@@ -266,8 +266,8 @@ function render() {
     `<button class="fch" data-a="rm" data-t="${t}" data-col="${esc(c)}" data-v="${esc(v)}"><em>${esc(l)}</em> ${esc(v)} ✕</button>`).join('') +
     '<button class="fch rs" data-a="clear">Tout réinitialiser</button>' : '';
   const st = stats(forDonut), tot = forDonut.length;
-  $('#kp').innerHTML = `<button class="kt" data-a="s" data-v="" style="--c:var(--ac)"><b>${tot}</b><span>Total ${esc(S.itemLabel)}</span></button>` +
-    st.map(([s, n]) => `<button class="kt${F.s.has(s) ? ' on' : ''}" data-a="s" data-v="${esc(s)}" style="--c:${color(s)}"><b>${n}</b><span>${esc(s)} · ${tot ? Math.round(n / tot * 100) : 0} %</span></button>`).join('');
+  $('#kp').innerHTML = `<button class="kt" data-a="s" data-v="" style="--c:var(--ac)" title="Total ${esc(S.itemLabel)} : ${tot}"><b>${tot}</b><span>Total ${esc(S.itemLabel)}</span></button>` +
+    st.map(([s, n]) => `<button class="kt${F.s.has(s) ? ' on' : ''}" data-a="s" data-v="${esc(s)}" style="--c:${color(s)}" title="${esc(s)} : ${n} (${tot ? Math.round(n / tot * 100) : 0} %)"><b>${n}</b><span>${esc(s)} · ${tot ? Math.round(n / tot * 100) : 0} %</span></button>`).join('');
   $('#dt').textContent = 'Répartition par ' + lcf(colLabel(M.statut));
   $('#donut').innerHTML = donut(forDonut);
   $('#bt').textContent = 'Répartition par ' + lcf(colLabel(M.groupe));
@@ -283,9 +283,9 @@ function render() {
 }
 
 function shell() {
-  $('#app').innerHTML = `<header class="hd"><div><h1 id="ttl"></h1><p class="mu" id="sub"></p></div>
-    <button class="ib" data-a="gear" title="Paramètres du widget" aria-label="Paramètres">⚙</button></header>
-    <section class="fl" id="fl" aria-label="Filtres"></section>
+  $('#app').innerHTML = `<header class="hd"><div class="hdt"><h1 id="ttl"></h1><p class="mu" id="sub"></p></div>
+    <div class="hdr"><div class="fl" id="fl" role="group" aria-label="Filtres"></div>
+    <button class="ib" data-a="gear" title="Paramètres du widget" aria-label="Paramètres">⚙</button></div></header>
     <section class="act" id="act"></section>
     <section class="kp" id="kp"></section>
     <section class="row"><div class="pn"><h2 id="dt"></h2><div class="donut" id="donut"></div></div>
@@ -315,6 +315,7 @@ function openSet() {
     <label>Thème<select data-k="theme">${opt('auto', 'Automatique', S.theme)}${opt('light', 'Clair', S.theme)}${opt('dark', 'Sombre', S.theme)}</select></label>
     <label>Tri des cartes par défaut<select data-k="sort">${keys.map(x => opt(esc(x.k), esc(x.l), S.sort)).join('')}</select></label>
     <label>Ordre des barres de l’histogramme<select data-k="barSort">${opt('auto', 'Automatique (chronologique pour des années, sinon par effectif)', S.barSort)}${opt('count', 'Par effectif décroissant', S.barSort)}${opt('label', 'Par libellé (ordre naturel)', S.barSort)}</select></label>
+    <label>Clic sur une barre de l’histogramme<select data-k="barMode">${opt('single', 'Une seule barre à la fois', S.barMode)}${opt('multi', 'Plusieurs barres cumulables', S.barMode)}</select></label>
     <h2>Libellés des colonnes</h2><p class="mu" style="margin:0">Laissez vide pour utiliser le nom déduit de la colonne.</p>
     ${cols.map(c => `<label>Colonne « ${esc(c)} »<input type="text" data-l="${esc(c)}" value="${esc((S.labels || {})[c] || '')}" placeholder="${esc(pretty(c))}"></label>`).join('')}
     <h2>Couleurs des statuts</h2><div class="cg">${sts.map(s => `<label>${esc(s)}<input type="color" data-c="${esc(s)}" value="${color(s)}"></label>`).join('')}</div>
@@ -357,7 +358,9 @@ document.addEventListener('click', e => {
   if (a === 'rm') { const s = t.dataset.t === 'f' ? F.f[c] : t.dataset.t === 'b' ? F.b : F.s; if (s) s.delete(v); if (t.dataset.t === 'f' && s && !s.size) delete F.f[c]; F.lim = 48; }
   else if (a === 'clear') { F.f = {}; F.b.clear(); F.s.clear(); F.lim = 48; }
   else if (a === 's') { if (!v) F.s.clear(); else tog(F.s, v); F.lim = 48; }
-  else if (a === 'b') { const g = M.groupe, s = inF() ? (F.f[g] || (F.f[g] = new Set())) : F.b; tog(s, v); if (inF() && !s.size) delete F.f[g]; F.lim = 48; }
+  else if (a === 'b') { const g = M.groupe, s = inF() ? (F.f[g] || (F.f[g] = new Set())) : F.b; if (S.barMode === 'multi') tog(s, v);
+    else { const only = s.size === 1 && s.has(v); s.clear(); if (!only) s.add(v); }   // une seule barre : un 2e clic désélectionne
+    if (inF() && !s.size) delete F.f[g]; F.lim = 48; }
   else if (a === 'dir') F.asc = !F.asc;
   else if (a === 'more') F.lim += 48;
   else if (a === 'gear') { SET = !SET; openSet(); return; }
