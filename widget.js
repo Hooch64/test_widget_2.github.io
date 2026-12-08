@@ -152,13 +152,12 @@ function card(r) {
   return `<article class="card" style="--c:${c}" data-a="card" data-v="${r.id}">
     <div class="ch"><span class="bg">${esc(r.statut)}</span><span class="cd" title="${esc(r.dir || r.dg)}">${esc(r.dir || r.dg)}</span></div>
     <h3 title="${esc(r.titre)}">${esc(r.titre || '(sans titre)')}</h3><p class="ds" title="${esc(r.desc)}">${esc(r.desc)}</p>
-    <div class="chips">${chips}</div>
-    <div class="cf"><span class="cdl">${esc(dateLine(r))}</span>${/^https?:/i.test(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Voir en ligne</a>` : ''}</div></article>`;
+    <div class="cf"><div class="chips">${chips}</div><span class="cdl">${esc(dateLine(r))}</span>${/^https?:/i.test(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Voir en ligne</a>` : ''}</div></article>`;
 }
 
 // Contenu de la modale : [clé, libellé, accord (0 masc., 1 fém., 2 plur.), largeur sur 12 colonnes]
 const SECT = [
-  ['Présentation', [['desc', 'Description', 1, 8], ['url', 'URL publique', 1, 4]]],
+  ['Présentation', [['desc', 'Description', 1, 12]]],
   ['Identité', [['idt', 'ID', 0, 2], ['collectivite', 'Collectivité', 1, 3], ['thematique', 'Thématique', 1, 4], ['instance', 'Instance Publik', 1, 3]]],
   ['Rattachement', [['dg', 'DG propriétaire', 1, 6], ['dir', 'Direction propriétaire', 1, 6]]],
   ['Responsabilités', [['referent', 'Référent métier', 0, 4], ['mcoEntite', 'Entité en charge du MCO', 1, 3], ['mcoResp', 'Responsable MCO', 0, 3], ['sonum', 'SoNum', 0, 2]]],
@@ -171,7 +170,7 @@ const cut = (v, n) => v.length > n ? v.slice(0, n).trimEnd() + '…' : v;
 function fieldVal(r, k, fem) {
   const v = r.f[k] || '';
   if (!v) return `<span class="nr">${k === 'dg' || k === 'dir' ? NA : 'Non renseigné' + ['', 'e', 's'][fem]}</span>`;
-  if (k === 'desc') return esc(cut(v, 150));
+  if (k === 'desc') return `<span class="fdesc">${esc(v)}</span>`;   // description complète dans la fiche
   if (k === 'url') return /^https?:\/\//i.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener" title="${esc(v)}">${esc(cut(v.replace(/^https?:\/\/(www\.)?/i, ''), 46))}</a>` : esc(cut(v, 46));
   if (k === 'usagers') return v.split(', ').map(u => `<span class="ck">${esc(u)}</span>`).join('');
   if (k === 'paiement' && /^(oui|non)$/i.test(v)) return `<span class="dot ${/oui/i.test(v) ? 'y' : 'n'}"></span>${esc(v)}`;
@@ -191,7 +190,8 @@ function renderModal() {
   m.innerHTML = `<div class="mp" role="dialog" aria-modal="true" aria-label="${esc(r.titre)}" style="--c:${color(r.statut)}">
     <div class="mh"><div><span class="bg">${esc(r.statut)}</span><h2>${esc(r.titre || '(sans titre)')}</h2>
     <p class="tt">${r.f.titreTech ? esc(r.f.titreTech) : '<span class="nr">Titre technique non renseigné</span>'}</p></div>
-    <div class="ma">${/^https?:/i.test(r.url) ? `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">Voir en ligne</a>` : ''}
+    <div class="ma">${/^https?:/i.test(r.url) ? `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">Voir en ligne</a>`
+      : '<span class="btn dis" role="link" aria-disabled="true" tabindex="0" title="Aucune URL renseignée pour ce téléservice">Voir en ligne</span>'}
     <button class="ib" data-a="close" aria-label="Fermer">✕</button></div></div>
     <div class="mb">${SECT.map(([t, fs]) => `<section><h3>${t}</h3><dl class="mg">${fs.map(([k, l, fem, sp]) =>
       `<div class="mf" style="--s:${sp}"><dt>${l}</dt><dd>${fieldVal(r, k, fem)}</dd></div>`).join('')}</dl></section>`).join('')}${extraSec}</div></div>`;
