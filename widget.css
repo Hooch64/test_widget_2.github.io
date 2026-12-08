@@ -140,3 +140,19 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--ac)}
 
 .fdesc{white-space:pre-wrap;font-weight:400;line-height:1.55}
 .btn.dis{background:var(--bd);color:var(--mu);cursor:not-allowed}
+
+/* Structure finale des cartes : date en haut à droite, direction + pastilles en pied, marges aérées */
+.card{padding:10px 14px 9px;gap:5px}
+.card .ch .cdl{font-size:11.5px;color:var(--mu)}
+.card .cf{gap:8px;padding-top:0;font-size:12px}
+.card .cf .cd{flex:0 1 auto;max-width:50%;color:var(--mu)}
+.card .cf .cd:has(+ .chips:empty){max-width:100%}
+.card .cf .chips{justify-content:flex-end}
+.card .chips{margin-top:0}
+.card h3{margin-top:1px}
+.card .ch{min-height:18px;line-height:18px}
+.card .ch .bg{line-height:16px}
+.card h3{margin-top:0}
+.card .ds{line-height:1.33;min-height:3.99em}
+.card .chips{min-height:18px}
+.card .chips span{line-height:16px}
