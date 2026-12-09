@@ -148,11 +148,9 @@ function dateLine(r) {
 
 function card(r) {
   const c = color(r.statut);
-  const chips = MC().filter(k => r.v[k] && r.v[k].length).slice(0, 6).map(k => `<span title="${esc(colLabel(k))} : ${esc(r.v[k].join(', '))}"><em>${esc(colLabel(k))}</em>${esc(r.v[k].join(', '))}</span>`).join('');
   return `<article class="card" style="--c:${c}" data-a="card" data-v="${r.id}">
     <div class="ch"><span class="bg">${esc(r.statut)}</span><span class="cdl">${esc(dateLine(r))}</span></div>
-    <h3 title="${esc(r.titre)}">${esc(r.titre || '(sans titre)')}</h3><p class="ds" title="${esc(r.desc)}">${esc(r.desc)}</p>
-    <div class="cf"><div class="chips">${chips}</div></div></article>`;
+    <h3 title="${esc(r.titre)}">${esc(r.titre || '(sans titre)')}</h3><p class="ds" title="${esc(r.desc)}">${esc(r.desc)}</p></article>`;
 }
 
 // Contenu de la modale : [clé, libellé, accord (0 masc., 1 fém., 2 plur.), largeur sur 12 colonnes]
