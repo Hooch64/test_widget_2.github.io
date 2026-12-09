@@ -156,3 +156,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--ac)}
 .card .ds{line-height:1.33;min-height:3.99em}
 .card .chips{min-height:18px}
 .card .chips span{line-height:16px}
+
+/* Sans rattachement dans le pied : pastilles sur toute la largeur, marges plus aérées */
+.card{padding:11px 15px 10px;gap:5px}
+.card .cf .chips{justify-content:flex-start}
+.card .cf .chips:empty{display:flex}
